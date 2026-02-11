@@ -22,6 +22,16 @@ class TasksViewModel(val dao: TaskDao) : ViewModel() {
         }
     }
 
+    fun completeAllTasks() {
+        viewModelScope.launch {
+            val currentTasks = tasks.value ?: return@launch
+            currentTasks.forEach {
+                it.taskDone = true
+                dao.update(it)
+            }
+        }
+    }
+
     fun formatTasks(tasks: List<Task>): String {
         return tasks.fold("") {
             str, item -> str + '\n' + formatTask(item)
